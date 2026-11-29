@@ -11,6 +11,9 @@ updates:
           - Microsoft.AspNetCore.TestHost
           - xunit*
           - coverlet.collector
+      opencvsharp:
+        patterns:
+          - OpenCvSharp4*
   - package-ecosystem: github-actions
     directory: /
     schedule:
