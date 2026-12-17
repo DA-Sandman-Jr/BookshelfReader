@@ -2,6 +2,7 @@ using BookshelfReader.Core.Abstractions;
 using BookshelfReader.Core.Options;
 using BookshelfReader.Extensions.Authentication;
 using BookshelfReader.Infrastructure.Enrichment;
+using BookshelfReader.Infrastructure.Export;
 using BookshelfReader.Infrastructure.Genres;
 using BookshelfReader.Infrastructure.Lookup;
 using BookshelfReader.Infrastructure.Processing;
@@ -83,6 +84,17 @@ public static class BookshelfReaderServiceCollectionExtensions
                 "Enrichment:MinMatchScore must be between 0 and 100.")
             .ValidateOnStart();
 
+        services.AddOptions<ExportOptions>()
+            .Bind(configuration.GetSection(ExportOptions.SectionName))
+            .Validate(options => options.MaxRequestBytes is >= 1024 and <= 16 * 1024 * 1024,
+                "Export:MaxRequestBytes must be between 1 KiB and 16 MiB.")
+            .Validate(options => options.MaxImages is >= 1 and <= 1000,
+                "Export:MaxImages must be between 1 and 1,000.")
+            .Validate(options => options.MaxBooks is >= 1 and <= 100_000,
+                "Export:MaxBooks must be between 1 and 100,000.")
+            .ValidateOnStart();
+
+        services.AddSingleton<IBookshelfExporter, BookshelfExporter>();
         services.AddSingleton<IGenreClassifier, KeywordGenreClassifier>();
         services.AddSingleton<IBookEnrichmentService, BookEnrichmentService>();
         services.AddSingleton<IBookshelfProcessingService, BookshelfProcessingService>();

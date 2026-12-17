@@ -7,7 +7,7 @@
     <PackageId>BookshelfReader</PackageId>
     <RootNamespace>BookshelfReader</RootNamespace>
     <B44Deterministic>true</B44Deterministic>
-    <Description>Dependency-injection helpers and API endpoint mappings for a bookshelf image parsing pipeline: upload validation, pluggable vision-powered book reading (Claude by default, or OpenAI or Gemini - bring your own key), genre classification, and Open Library lookup with in-pipeline metadata enrichment. Call AddBookshelfReader() and AddBookshelfReaderApi() to wire the pipeline into an ASP.NET Core app, plus optional API-key auth (AddBookshelfReaderApiKey()) and parse rate limiting (AddBookshelfReaderRateLimiting()). Requires .NET 10 and includes the Windows-only native dependency OpenCvSharp4.runtime.win for image preprocessing.</Description>
+    <Description>Dependency-injection helpers and API endpoint mappings for a bookshelf image parsing pipeline: upload validation, pluggable vision-powered book reading (Claude by default, or OpenAI or Gemini - bring your own key), genre classification, Open Library lookup with in-pipeline metadata enrichment, and CSV/Excel export of results. Call AddBookshelfReader() and AddBookshelfReaderApi() to wire the pipeline into an ASP.NET Core app, plus optional API-key auth (AddBookshelfReaderApiKey()) and parse rate limiting (AddBookshelfReaderRateLimiting()). Requires .NET 10 and includes the Windows-only native dependency OpenCvSharp4.runtime.win for image preprocessing.</Description>
   </PropertyGroup>
   <ItemGroup>
     <None Include="..\README.md" Pack="true" PackagePath="\" Link="README.md" />

@@ -38,7 +38,7 @@
        a local-pack default; the release workflow overrides it from the git tag
        (-p:Version). -->
   <PropertyGroup>
-    <Version>4.0.0</Version>
+    <Version>4.1.0</Version>
     <Authors>David Sanders</Authors>
     <Company>David Sanders</Company>
     <Copyright>Copyright © David Sanders</Copyright>
@@ -48,7 +48,7 @@
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>bookshelf;book;claude;vision;anthropic;openai;gemini;opencv;openlibrary;aspnetcore;pipeline</PackageTags>
+    <PackageTags>bookshelf;book;claude;vision;anthropic;openai;gemini;opencv;openlibrary;aspnetcore;pipeline;csv;excel;xlsx</PackageTags>
   </PropertyGroup>
 
   <!-- Studio-wide code-quality analyzer rollout. -->

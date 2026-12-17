@@ -7,7 +7,7 @@ public static class BookshelfReaderApiServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the services that <see cref="Endpoints.BookshelfReaderEndpointRouteBuilderExtensions.MapBookshelfReaderApi"/>
-    /// depends on (image upload validation and request handling). Call this
+    /// depends on (image upload validation, upload and export request reading). Call this
     /// alongside <c>AddBookshelfReader</c> when mapping the endpoints into your
     /// own host; without it the parse endpoint's handler dependencies are
     /// unresolved and ASP.NET Core treats them as a JSON request body.
@@ -18,6 +18,7 @@ public static class BookshelfReaderApiServiceCollectionExtensions
 
         services.AddSingleton<IImageUploadValidator, ImageUploadValidator>();
         services.AddSingleton<IImageUploadRequestHandler, ImageUploadRequestHandler>();
+        services.AddSingleton<BookshelfExportRequestReader>();
 
         return services;
     }

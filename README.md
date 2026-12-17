@@ -1,6 +1,6 @@
 # BookshelfReader
 
-BookshelfReader turns a bookshelf photo into structured book data. It combines a pluggable vision provider with genre classification and Open Library enrichment, then exposes the pipeline through dependency-injection helpers and ASP.NET Core endpoints.
+BookshelfReader turns a bookshelf photo into structured book data. It combines a pluggable vision provider with genre classification and Open Library enrichment, then exposes the pipeline through dependency-injection helpers and ASP.NET Core endpoints. Results can be downloaded as a CSV file or an Excel workbook, for one photo or for every photo a visitor has read in a session.
 
 > **Platform note:** version 4 requires .NET 10 and Windows because it includes `OpenCvSharp4.runtime.win`. The included API host is a local reference application; consumers normally install the [`BookshelfReader` NuGet package](https://www.nuget.org/packages/BookshelfReader) in an existing ASP.NET Core application.
 
@@ -85,6 +85,21 @@ Use a dedicated provider key with its own spending limit. Provider pricing and m
 }
 ```
 
+## Downloading results
+
+`POST /api/bookshelf/export?format=xlsx` (or `format=csv`) turns parse results into a spreadsheet with one row per book. Send back the parse results you already hold, one entry per photo, with an optional `label` such as the file name:
+
+```json
+{
+  "images": [
+    { "label": "living-room.jpg", "books": [ { "title": "Dune", "author": "Frank Herbert", "confidence": 0.93, "metadata": { "title": "Dune", "publishYear": 1965 } } ] },
+    { "label": "office.png", "books": [ ] }
+  ]
+}
+```
+
+A parse response can be sent back unchanged inside `images`; fields the export does not use are ignored. To offer a cumulative download for a visitor's session, keep each photo's results on the client and send all of them. The service stays stateless and never stores results. Exports contain book details only, never the photo or cover images. The [integration guide](docs/IntegrationGuide.md#spreadsheet-export) lists the columns and limits.
+
 ## Build and test
 
 ```bash
@@ -104,7 +119,7 @@ For a local package test:
 ```bash
 dotnet pack BookshelfReader/BookshelfReader.csproj \
   -c Release \
-  -p:PackageVersion=4.0.0-local.1 \
+  -p:PackageVersion=4.1.0-local.1 \
   -p:IncludeSymbols=true \
   -p:SymbolPackageFormat=snupkg
 ```
