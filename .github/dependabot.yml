@@ -11,6 +11,7 @@ updates:
           - Microsoft.AspNetCore.TestHost
           - xunit*
           - coverlet.collector
+          - DocumentFormat.OpenXml*
       opencvsharp:
         patterns:
           - OpenCvSharp4*

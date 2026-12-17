@@ -33,6 +33,29 @@ public class BookshelfReaderServiceCollectionExtensionsTests
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IBookLookupService));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IBookEnrichmentService));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IGenreClassifier));
+        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IBookshelfExporter));
+    }
+
+    [Theory]
+    [InlineData("Export:MaxRequestBytes", "512", "Export:MaxRequestBytes must be between 1 KiB and 16 MiB.")]
+    [InlineData("Export:MaxImages", "0", "Export:MaxImages must be between 1 and 1,000.")]
+    [InlineData("Export:MaxBooks", "100001", "Export:MaxBooks must be between 1 and 100,000.")]
+    public void AddBookshelfReader_InvalidExportOptions_ThrowsValidationException(string key, string value, string message)
+    {
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            [key] = value
+        }).Build();
+
+        var services = new ServiceCollection();
+        services.AddBookshelfReader(configuration);
+
+        ServiceProvider provider = services.BuildServiceProvider();
+
+        Action act = () => provider.GetRequiredService<IOptions<ExportOptions>>().Value.ToString();
+
+        OptionsValidationException exception = Assert.ThrowsAny<OptionsValidationException>(act);
+        Assert.Contains(message, exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

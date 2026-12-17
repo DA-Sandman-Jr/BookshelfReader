@@ -44,13 +44,7 @@ public static partial class BookshelfReaderEndpointRouteBuilderExtensions
             .ProducesProblem(StatusCodes.Status502BadGateway)
             .ProducesValidationProblem();
 
-        if (apiKeyOptions.RequireApiKey)
-        {
-            parseEndpoint.RequireAuthorization(new AuthorizeAttribute
-            {
-                AuthenticationSchemes = ApiKeyAuthenticationDefaults.AuthenticationScheme
-            });
-        }
+        RequireApiKeyIfConfigured(parseEndpoint, apiKeyOptions);
 
         ParseRateLimitOptions rateLimitOptions = app.ServiceProvider
             .GetRequiredService<IOptions<ParseRateLimitOptions>>().Value;
@@ -61,7 +55,38 @@ public static partial class BookshelfReaderEndpointRouteBuilderExtensions
                 .Produces(StatusCodes.Status429TooManyRequests);
         }
 
+        ExportOptions exportOptions = app.ServiceProvider.GetRequiredService<IOptions<ExportOptions>>().Value;
+        if (exportOptions.Enabled)
+        {
+            // The export formats results the caller already holds, so it shares
+            // the parse endpoint's credential but not its rate limit: a visitor
+            // downloading after each photo must not use up their parse budget.
+            RouteHandlerBuilder exportEndpoint = apiGroup.MapPost("/bookshelf/export", ExportAsync)
+                .Accepts<BookshelfExportRequest>("application/json")
+                .WithName("ExportBookshelf")
+                .WithTags(BookshelfTag)
+                .Produces(StatusCodes.Status200OK, responseType: null,
+                    BookshelfExportFile.XlsxContentType, BookshelfExportFile.CsvContentType)
+                .Produces(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+                .ProducesProblem(StatusCodes.Status415UnsupportedMediaType)
+                .ProducesValidationProblem();
+
+            RequireApiKeyIfConfigured(exportEndpoint, apiKeyOptions);
+        }
+
         return apiGroup;
+    }
+
+    private static void RequireApiKeyIfConfigured(RouteHandlerBuilder endpoint, ApiKeyAuthenticationOptions apiKeyOptions)
+    {
+        if (apiKeyOptions.RequireApiKey)
+        {
+            endpoint.RequireAuthorization(new AuthorizeAttribute
+            {
+                AuthenticationSchemes = ApiKeyAuthenticationDefaults.AuthenticationScheme
+            });
+        }
     }
 
     private static async Task<Results<Ok<IEnumerable<BookMetadata>>, ProblemHttpResult, ValidationProblem>> LookupAsync(
@@ -121,6 +146,40 @@ public static partial class BookshelfReaderEndpointRouteBuilderExtensions
         {
             return CreateValidationProblem("image", "Unable to decode or process the uploaded image.");
         }
+    }
+
+    private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ExportAsync(
+        HttpRequest request,
+        string? format,
+        BookshelfExportRequestReader requestReader,
+        IBookshelfExporter exporter,
+        CancellationToken cancellationToken)
+    {
+        if (!TryParseExportFormat(format, out BookshelfExportFormat exportFormat))
+        {
+            return BookshelfExportRequestReader.ValidationFailure("format", "Query 'format' must be 'csv' or 'xlsx'.");
+        }
+
+        ExportRequestReadResult readResult = await requestReader.ReadAsync(request, cancellationToken).ConfigureAwait(false);
+        if (!readResult.IsSuccess)
+        {
+            return readResult.Problem!;
+        }
+
+        BookshelfExportFile file = exporter.Export(readResult.Request!, exportFormat);
+        return TypedResults.File(file.Content, file.ContentType, $"bookshelf-books.{file.FileExtension}");
+    }
+
+    private static bool TryParseExportFormat(string? format, out BookshelfExportFormat exportFormat)
+    {
+        if (string.Equals(format, "csv", StringComparison.OrdinalIgnoreCase))
+        {
+            exportFormat = BookshelfExportFormat.Csv;
+            return true;
+        }
+
+        exportFormat = BookshelfExportFormat.Xlsx;
+        return string.Equals(format, "xlsx", StringComparison.OrdinalIgnoreCase);
     }
 
     [LoggerMessage(EventId = 1, Level = LogLevel.Error, Message = "The vision provider could not process the image.")]
